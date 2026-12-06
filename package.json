@@ -1,0 +1,25 @@
+{
+  "name": "@conflix/cli",
+  "version": "0.1.0",
+  "description": "Conflix CLI — Semantic comparison engine for repositories",
+  "type": "module",
+  "bin": {
+    "conflix": "./src/index.js"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "link": "npm link"
+  },
+  "dependencies": {
+    "commander": "^13.1.0",
+    "yaml": "^2.7.0",
+    "chalk": "^5.4.1",
+    "ora": "^8.2.0",
+    "open": "^10.1.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["conflix", "semantic-diff", "comparison", "cli"],
+  "license": "MIT"
+}
