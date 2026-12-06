@@ -3,7 +3,7 @@ import ora from 'ora';
 import open from 'open';
 import { apiRequest, pollUntilDone } from '../lib/api.js';
 import { isGitRepo, getRepoName, resolveRef, getChangedFiles, getFileContent, getDiffStats } from '../lib/git.js';
-import { loadProjectConfig, getApiUrl } from '../lib/config.js';
+import { loadProjectConfig, getWebUrl } from '../lib/config.js';
 import { printSummaryTable, printFindings } from '../lib/output.js';
 
 /**
@@ -23,6 +23,20 @@ function makeSilentSpinner() {
     };
 }
 
+const SEVERITY_RANK = { low: 1, medium: 2, high: 3, critical: 4 };
+
+/**
+ * Apply --severity and --no-agreements to the findings shown to a person.
+ * The --json summary is never filtered, so CI thresholds see every finding.
+ */
+function filterFindings(findings, options) {
+    const min = options.severity ? SEVERITY_RANK[String(options.severity).toLowerCase()] : 0;
+    return findings.filter(f =>
+        (options.agreements !== false || f.type !== 'agreement') &&
+        (!min || (SEVERITY_RANK[f.severity] || 0) >= min)
+    );
+}
+
 export function registerCompare(program) {
     program
         .command('compare <refA> <refB>')
@@ -31,10 +45,15 @@ export function registerCompare(program) {
         .option('--format <format>', 'Output format: table or json', 'table')
         .option('--json', 'Emit only a machine-readable JSON summary on stdout (implies --format json, silences progress output). Ideal for CI.')
         .option('--config <path>', 'Path to .conflix.yml config')
-        .option('--severity <level>', 'Minimum severity to display')
+        .option('--severity <level>', 'Minimum severity to display: low, medium, high or critical')
         .option('--no-agreements', 'Hide agreement findings')
         .action(async (refA, refB, options) => {
             const isJson = !!options.json;
+
+            if (options.severity && !SEVERITY_RANK[String(options.severity).toLowerCase()]) {
+                console.error(`Error: --severity must be one of: ${Object.keys(SEVERITY_RANK).join(', ')}`);
+                process.exit(1);
+            }
 
             // In JSON mode, replace ora with a no-op spinner and silence
             // chatty stdout so the final line is a clean JSON object.
@@ -92,6 +111,7 @@ export function registerCompare(program) {
                                 tensions: 0,
                                 agreements: 0,
                                 unique: 0,
+                                by_severity: { critical: 0, high: 0, medium: 0, low: 0 },
                             },
                             message: 'No changed files found between refs.',
                         }));
@@ -183,9 +203,7 @@ export function registerCompare(program) {
             // machine consumers can rely on. The server-side summary may
             // omit `critical` (it's severity-derived, not type-derived),
             // so we always compute it from the findings list.
-            const apiUrl = getApiUrl();
-            const webUrl = apiUrl.replace('/api', '');
-            const comparisonUrl = `${webUrl}/repos/${repoComparison.id}`;
+            const comparisonUrl = `${getWebUrl()}/repos/${repoComparison.id}`;
 
             const criticalCount = findings.filter(f => f.severity === 'critical').length;
             const rawSummary = repoComparison.summary || {};
@@ -196,9 +214,15 @@ export function registerCompare(program) {
                 tensions: rawSummary.tensions ?? findings.filter(f => f.type === 'tension').length,
                 agreements: rawSummary.agreements ?? findings.filter(f => f.type === 'agreement').length,
                 unique: rawSummary.unique ?? findings.filter(f => f.type === 'unique').length,
+                // Severity counts exclude agreements, so a check never fails on them.
+                by_severity: Object.fromEntries(Object.keys(SEVERITY_RANK).reverse().map(level => [
+                    level,
+                    findings.filter(f => f.type !== 'agreement' && f.severity === level).length,
+                ])),
             };
 
             // 7. Display results
+            const shown = filterFindings(findings, options);
             if (isJson) {
                 // Machine-readable output: single JSON object on stdout.
                 console.log(JSON.stringify({
@@ -216,7 +240,7 @@ export function registerCompare(program) {
                     url: comparisonUrl,
                     summary: { ...rawSummary, critical: criticalCount },
                     groups,
-                    findings,
+                    findings: shown,
                 }, null, 2));
             } else {
                 console.log('');
@@ -226,7 +250,7 @@ export function registerCompare(program) {
                 printSummaryTable(groups, repoComparison.summary);
 
                 // Show conflicts and tensions
-                const important = findings.filter(f =>
+                const important = shown.filter(f =>
                     f.type === 'conflict' || f.type === 'tension'
                 );
                 if (important.length > 0) {

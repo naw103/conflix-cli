@@ -1,15 +1,13 @@
 import chalk from 'chalk';
 import openBrowser from 'open';
-import { getApiUrl } from '../lib/config.js';
+import { getWebUrl } from '../lib/config.js';
 
 export function registerOpen(program) {
     program
         .command('open <id>')
         .description('Open a repo comparison in the browser')
         .action(async (id) => {
-            const apiUrl = getApiUrl();
-            const webUrl = apiUrl.replace('/api', '');
-            const url = `${webUrl}/repos/${id}`;
+            const url = `${getWebUrl()}/repos/${id}`;
 
             console.log(chalk.dim(`Opening ${url}...`));
             try {

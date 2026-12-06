@@ -1,8 +1,5 @@
 #!/usr/bin/env node
 
-// Suppress TLS warning for local dev with self-signed certs
-process.removeAllListeners('warning');
-
 import { Command } from 'commander';
 import { registerLogin } from './commands/login.js';
 import { registerLogout } from './commands/logout.js';

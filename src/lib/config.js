@@ -29,7 +29,7 @@ export function saveConfig(config) {
 }
 
 /**
- * Get the API URL
+ * Get the API URL: `conflix login --api-url`, then CONFLIX_API_URL, then conflix.ai.
  */
 export function getApiUrl() {
     const config = getConfig();
@@ -37,11 +37,18 @@ export function getApiUrl() {
 }
 
 /**
- * Get the API token
+ * Get the web app URL (the API URL without its trailing /api).
+ */
+export function getWebUrl() {
+    return getApiUrl().replace(/\/+$/, '').replace(/\/api$/, '');
+}
+
+/**
+ * Get the API token: `conflix login --token`, then CONFLIX_API_TOKEN (for CI).
  */
 export function getApiToken() {
     const config = getConfig();
-    return config.api_token || null;
+    return config.api_token || process.env.CONFLIX_API_TOKEN || null;
 }
 
 /**

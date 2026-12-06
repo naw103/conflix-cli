@@ -1,9 +1,7 @@
 import { getApiUrl, getApiToken } from './config.js';
 
-// Allow self-signed certs for local development
-if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === undefined) {
-    process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
-}
+// TLS certificates are always verified. For a local server with a self-signed
+// certificate, trust it explicitly: NODE_EXTRA_CA_CERTS=/path/to/ca.pem conflix ...
 
 /**
  * Make an authenticated API request

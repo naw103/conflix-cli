@@ -20,55 +20,70 @@ Compare two versions of code, docs, specs, or plans and surface conflicts, tensi
 npm install -g @conflix/cli
 ```
 
-Requires Node.js ≥ 18.
+Needs Node 18 or later.
 
-## Setup
+## Sign in
 
-Create an API token at <https://conflix.ai/settings/integrations>, then:
+Create an API token under **Settings → Integrations** on [conflix.ai](https://conflix.ai/settings/integrations), then:
 
 ```bash
 conflix login --token <your-token>
 ```
 
-Or set `CONFLIX_API_URL` and `CONFLIX_API_TOKEN` env vars for CI.
+In CI, set `CONFLIX_API_TOKEN` instead of running `login`.
 
-## Usage
+## Compare
 
 ```bash
-# Compare two refs in the current repo
-conflix compare HEAD~10 HEAD
-
-# Compare two files
-conflix compare old.md new.md
-
-# Check status of a comparison
-conflix status <comparison-id>
-
-# Open the comparison in your browser
-conflix open <comparison-id>
+conflix compare main my-branch
 ```
 
-### GitHub Action
+| Option | Effect |
+|---|---|
+| `--json` | Print only a JSON summary on stdout. For CI and `jq`. |
+| `--format table\|json` | Output format. Defaults to `table`. |
+| `--severity <level>` | Only show findings at `low`, `medium`, `high` or `critical` and above. |
+| `--no-agreements` | Hide agreements. |
+| `--web` | Open the result in the browser when it finishes. |
+| `--config <path>` | Use a config file other than `.conflix.yml`. |
 
-```yaml
-- uses: naw103/conflix-cli/.github/workflows/compare@v1
-  with:
-    token: ${{ secrets.CONFLIX_TOKEN }}
-    base: ${{ github.event.pull_request.base.sha }}
-    head: ${{ github.event.pull_request.head.sha }}
-```
+Both arguments are git refs (branches, tags or commits) in the repository you run it from.
+
+Other commands: `conflix status [id]`, `conflix open <id>`, `conflix logout`.
 
 ## Configuration
 
-A project-level `.conflix.yml` is optional:
+A `.conflix.yml` in the repository root is optional. `ignore` takes glob patterns for files to leave out:
 
 ```yaml
-api_url: https://conflix.ai/api
-rules:
-  - path: "docs/**/*.md"
-    severity: high
+ignore:
+  - "dist/**"
+  - "**/*.lock"
+```
+
+## GitHub Action
+
+```yaml
+- uses: naw103/conflix-action@v1
+  with:
+    api-token: ${{ secrets.CONFLIX_API_TOKEN }}
+```
+
+See [naw103/conflix-action](https://github.com/naw103/conflix-action).
+
+## Environment
+
+| Variable | Use |
+|---|---|
+| `CONFLIX_API_TOKEN` | API token, used when `conflix login` has not saved one. |
+| `CONFLIX_API_URL` | API URL, used when `conflix login --api-url` has not saved one. Defaults to `https://conflix.ai/api`. |
+
+The CLI always verifies TLS certificates. To use a local server with a self-signed certificate, trust that certificate rather than turning checks off:
+
+```bash
+NODE_EXTRA_CA_CERTS=/path/to/local-ca.pem conflix compare main my-branch
 ```
 
 ## License
 
-MIT
+[MIT](./LICENSE)

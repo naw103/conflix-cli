@@ -1,6 +1,6 @@
 import chalk from 'chalk';
 import open from 'open';
-import { getConfig, saveConfig } from '../lib/config.js';
+import { getConfig, saveConfig, getApiUrl, getWebUrl } from '../lib/config.js';
 
 export function registerLogin(program) {
     program
@@ -21,14 +21,15 @@ export function registerLogin(program) {
                 config.api_token = options.token;
                 saveConfig(config);
                 console.log(chalk.green('✓ Token saved.'));
-                console.log(chalk.dim(`  API: ${config.api_url || process.env.CONFLIX_API_URL || 'https://conflix.ai/api'}`));
+                console.log(chalk.dim(`  API: ${getApiUrl()}`));
                 return;
             }
 
             // Browser flow
-            const apiUrl = config.api_url || process.env.CONFLIX_API_URL || 'https://conflix.ai/api';
-            const webUrl = apiUrl.replace('/api', '');
-            const settingsUrl = `${webUrl}/settings/integrations`;
+            if (options.apiUrl) {
+                saveConfig(config);
+            }
+            const settingsUrl = `${getWebUrl()}/settings/integrations`;
 
             console.log('');
             console.log(chalk.bold('Conflix CLI Login'));
