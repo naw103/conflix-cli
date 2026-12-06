@@ -1,3 +1,13 @@
+<p align="center">
+  <a href="https://conflix.ai">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme-header-dark.png">
+      <source media="(prefers-color-scheme: light)" srcset=".github/assets/readme-header-light.png">
+      <img alt="Conflix CLI: semantic comparison for code, docs and specs, from your terminal and CI." src=".github/assets/readme-header-dark.png" width="100%">
+    </picture>
+  </a>
+</p>
+
 # Conflix CLI
 
 Semantic comparison engine for repositories, specs, and docs — CLI client for [Conflix](https://conflix.ai).
