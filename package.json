@@ -1,5 +1,5 @@
 {
-  "name": "conflix",
+  "name": "@naw103/conflix",
   "version": "0.1.0",
   "description": "Conflix CLI — Semantic comparison engine for repositories",
   "type": "module",

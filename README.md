@@ -17,7 +17,7 @@ Compare two versions of code, docs, specs, or plans and surface conflicts, tensi
 ## Install
 
 ```bash
-npm install -g conflix
+npm install -g @naw103/conflix
 ```
 
 Needs Node 18 or later.
