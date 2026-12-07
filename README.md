@@ -10,7 +10,7 @@
 
 # Conflix CLI
 
-Semantic comparison engine for repositories, specs, and docs — CLI client for [Conflix](https://conflix.ai).
+Semantic comparison engine for repositories, specs, and docs. CLI client for [Conflix](https://conflix.ai).
 
 Compare two versions of code, docs, specs, or plans and surface conflicts, tensions, agreements, and unique insights beyond what a line-based diff can see.
 

@@ -11,7 +11,7 @@ const program = new Command();
 
 program
     .name('conflix')
-    .description('Conflix CLI — Semantic comparison engine for repositories')
+    .description('Conflix CLI: semantic comparison engine for repositories')
     .version('0.1.0');
 
 // Register commands

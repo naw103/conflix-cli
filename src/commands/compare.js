@@ -264,7 +264,7 @@ export function registerCompare(program) {
                 console.log('');
             }
 
-            // 8. Open in browser if --web (never in JSON mode — CI has no browser)
+            // 8. Open in browser if --web (never in JSON mode - CI has no browser)
             if (options.web && !isJson) {
                 try {
                     await open(comparisonUrl);
