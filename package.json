@@ -1,5 +1,5 @@
 {
-  "name": "@conflix/cli",
+  "name": "conflix",
   "version": "0.1.0",
   "description": "Conflix CLI — Semantic comparison engine for repositories",
   "type": "module",
@@ -21,5 +21,10 @@
     "node": ">=18"
   },
   "keywords": ["conflix", "semantic-diff", "comparison", "cli"],
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://conflix.ai/cli",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/naw103/conflix-cli.git"
+  }
 }
